@@ -123,11 +123,6 @@ def preparar(base: str | Path | None = None, destino: Path = DIR) -> dict[str, i
     # 2b. caixa por fonte de recursos (31/12 desde 2022 e último mês), base do Gráfico 3
     cf = cx[cx["sigla"].notna() & (cx["ano"] >= 2022) & ((cx["mes"] == 12) | ((cx["ano"] == ult_ano) & (cx["mes"] == ult_mes)))]
     out["caixa_fonte"] = cf.groupby(["sigla", "ano", "mes", "fonte_recursos"], as_index=False)["saldo"].sum()
-    # 2c. aplicações temporárias (1.1.4): conferência de que os Poderes não guardam caixa fora da 1.1.1
-    ap = msc[(msc["tipo_valor"] == "ending_balance") & msc["conta_contabil"].str.startswith("114")
-             & msc["poder_orgao"].isin([*PODERES, "10112"])].copy()
-    ap["saldo"] = np.where(ap["natureza_conta"] == "D", ap["valor"], -ap["valor"])
-    out["aplicacoes"] = ap.groupby(["ano", "mes", "poder_orgao"], as_index=False)["saldo"].sum()
     # 2d. movimentos do mês nas contas de repasse e devolução
     mv = _mov(msc[(msc["tipo_valor"] == "period_change") & msc["conta_contabil"].isin(CONTAS_MOV)])
     mv = mv[mv["sigla"].notna() | ((mv["poder_orgao"] == "10111") & (mv["conta_contabil"] == "451120900"))]

@@ -2,6 +2,7 @@
 # Versões fixas: com ">=" o Cloud instala a última versão de cada pacote a cada reboot, e o app passa a rodar com
 # combinações nunca testadas (foi assim que ele chegou ao Streamlit 1.66 + pandas 3). Ao atualizar, rode antes
 # os testes ponta a ponta (tests/test_dashboard_e2e.py) com as versões novas.
+# 27/11/2026: páginas "Caixa e duodécimos" (caixa_poderes); sem pacote novo.
 streamlit==1.66.1
 plotly==7.1.0
 pandas==3.1.0
