@@ -10,8 +10,8 @@ st.set_page_config(page_title="Painel Fiscal MS", page_icon="📊", layout="wide
 
 from ms_fiscal import ui  # noqa: E402
 from ms_fiscal.config import LRF_URL, MCASP_URL, SICONFI_DOCS  # noqa: E402
-from paginas import (despesas, fontes, fornecedores, rgf, rreo, receitas, tempo_real,  # noqa: E402
-                     transferencias, visao_geral)
+from paginas import (despesas, fontes, fornecedores, municipios_caixa, poderes_caixa, rgf, rreo,  # noqa: E402
+                     receitas, tempo_real, transferencias, visao_geral)
 
 paginas = {
     "Painel": [
@@ -27,6 +27,10 @@ paginas = {
     "Relatórios da LRF": [
         st.Page(rreo.render, title="RREO (bimestral)", icon="📑", url_path="rreo"),
         st.Page(rgf.render, title="RGF (quadrimestral)", icon="⚖️", url_path="rgf"),
+    ],
+    "Caixa e duodécimos": [
+        st.Page(poderes_caixa.render, title="Poderes de MS: caixa e devoluções", icon="🏦", url_path="poderes-caixa"),
+        st.Page(municipios_caixa.render, title="Municípios: disponibilidades", icon="🏘️", url_path="municipios-caixa"),
     ],
     "Sobre": [st.Page(fontes.render, title="Fontes e metodologia", icon="📚", url_path="fontes")],
 }

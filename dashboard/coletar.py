@@ -7,6 +7,8 @@ Exemplos:
     python coletar.py --credores --desde 2024-01
     python coletar.py --rreo-estados         # RREO das 27 UFs, últimos 4 exercícios
     python coletar.py --rgf-estados          # RGF das 27 UFs e dos 5 Poderes, últimos 4 exercícios
+    python coletar.py --caixa-poderes        # saldos e devoluções dos Poderes de MS e caixa dos 79 municípios,
+                                             # extraídos da base local do Siconfi (--base, SICONFI_BASE ou GOOGLE_DRIVE_DIR)
 """
 from __future__ import annotations
 
@@ -15,7 +17,7 @@ import logging
 import sys
 from datetime import date
 
-from ms_fiscal import dados_abertos, portal, rgf_estados, rreo_estados, siconfi
+from ms_fiscal import caixa_poderes, dados_abertos, portal, rgf_estados, rreo_estados, siconfi
 from ms_fiscal.config import ANOS_PADRAO
 
 
@@ -31,6 +33,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="RREO de todas as UFs, últimos 4 exercícios (Siconfi; ~10 min na primeira carga)")
     ap.add_argument("--rgf-estados", action="store_true",
                     help="RGF de todas as UFs e Poderes, últimos 4 exercícios (Siconfi; ~20 min na primeira carga)")
+    ap.add_argument("--caixa-poderes", action="store_true",
+                    help="saldos em conta e devoluções de duodécimos dos Poderes de MS e disponibilidades dos 79 "
+                         "municípios, extraídos da base local do Siconfi (não entra no --tudo: exige a base)")
+    ap.add_argument("--base", default=None, help="pasta da base local do Siconfi (padrão: $SICONFI_BASE ou "
+                                                 "$GOOGLE_DRIVE_DIR/dados-gd/fiscal/siconfi)")
     ap.add_argument("--anos", type=int, nargs="+", default=ANOS_PADRAO, help="exercícios do Siconfi")
     ap.add_argument("--desde", default=f"{ANOS_PADRAO[0] + 1}-01", help="mês inicial (AAAA-MM) para credores/repasses")
     ap.add_argument("--dias", type=int, default=45, help="dias de série diária no portal")
@@ -38,7 +45,8 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     desde = tuple(int(x) for x in a.desde.split("-"))
-    if not any([a.tudo, a.portal, a.siconfi, a.credores, a.repasses, a.ipca, a.rreo_estados, a.rgf_estados]):
+    if not any([a.tudo, a.portal, a.siconfi, a.credores, a.repasses, a.ipca, a.rreo_estados, a.rgf_estados,
+                a.caixa_poderes]):
         ap.print_help()
         return 1
     erros = []
@@ -69,6 +77,9 @@ def main(argv: list[str] | None = None) -> int:
         etapa("RREO de todas as UFs", rreo_estados.atualizar)
     if a.tudo or a.rgf_estados:
         etapa("RGF de todas as UFs", rgf_estados.atualizar)
+    if a.caixa_poderes:
+        etapa("Saldos e devoluções dos Poderes e caixa dos municípios",
+              lambda: logging.info("arquivos: %s", caixa_poderes.preparar(a.base)))
     if erros:
         print("Concluído com falhas:\n- " + "\n- ".join(erros))
         return 2

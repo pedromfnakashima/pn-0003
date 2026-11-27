@@ -114,6 +114,55 @@ FONTES: dict[str, dict] = {
                    "co_tipo_demonstrativo=RREO, co_esfera=E, offset",
         local="rreo_estados/rreo_uf_AAAA_B.parquet (um por bimestre, todas as UFs); rreo_estados/entes.parquet",
         periodicidade="bimestral"),
+    # ------------------------------------------------------------ Siconfi – Poderes de MS e municípios (base local)
+    "siconfi_msc_poderes": dict(
+        nome="Siconfi › MSC patrimonial (classes 1 a 4) do Estado de MS, por Poder/órgão", resp="STN (dados enviados por MS)",
+        dominio="apidatalake.tesouro.gov.br", pagina=_PAGINA_SICONFI, formato=_FORMATO_SICONFI,
+        endpoint=f"GET {SICONFI_API}/msc_patrimonial",
+        parametros="id_ente=50, an_referencia, me_referencia, co_tipo_matriz=MSCC, classe_conta (1 a 4), "
+                   "id_tv (ending_balance = saldo final; period_change = movimento do mês), offset",
+        local="caixa_poderes/caixa_mensal.parquet, caixa_fonte.parquet, movimentos.parquet, contas_stn.parquet "
+              "(extraídos da base local do Siconfi por coletar.py --caixa-poderes)",
+        periodicidade="mensal"),
+    "siconfi_msc_controle_poderes": dict(
+        nome="Siconfi › MSC de controle (classe 8, DDR 8.2.1.1.1) do Estado de MS, dezembro", resp="STN (dados enviados por MS)",
+        dominio="apidatalake.tesouro.gov.br", pagina=_PAGINA_SICONFI, formato=_FORMATO_SICONFI,
+        endpoint=f"GET {SICONFI_API}/msc_controle",
+        parametros="id_ente=50, an_referencia, me_referencia=12, co_tipo_matriz=MSCC, classe_conta=8, id_tv=ending_balance",
+        local="caixa_poderes/ddr.parquet", periodicidade="mensal (usada a posição de dezembro)"),
+    "siconfi_rgf_a5_poderes": dict(
+        nome="Siconfi › RGF Anexo 5 (disponibilidade de caixa e restos a pagar) de cada Poder/órgão de MS",
+        resp="STN (relatórios homologados por cada Poder)", dominio="apidatalake.tesouro.gov.br", pagina=_PAGINA_SICONFI,
+        formato=_FORMATO_SICONFI, endpoint=f"GET {SICONFI_API}/rgf",
+        parametros="id_ente=50, an_exercicio, in_periodicidade=Q, nr_periodo=3, co_tipo_demonstrativo=RGF, "
+                   "no_anexo=RGF-Anexo 05, co_esfera=E, co_poder (E, L, J, M, D)",
+        local="caixa_poderes/rgf_estado.parquet", periodicidade="anual (3º quadrimestre)"),
+    "siconfi_extrato_poderes": dict(
+        nome="Siconfi › Extrato de entregas de MS (Governo e os cinco Poderes/órgãos)", resp="STN",
+        dominio="apidatalake.tesouro.gov.br", pagina=_PAGINA_SICONFI, formato=_FORMATO_SICONFI,
+        endpoint=f"GET {SICONFI_API}/extrato_entregas", parametros="id_ente=50, an_referencia",
+        local="caixa_poderes/entregas_msc.parquet, entregas_rgf.parquet", periodicidade="a cada entrega"),
+    "siconfi_msc_municipios": dict(
+        nome="Siconfi › MSC patrimonial (classe 1, conta 1.1.1) dos 79 municípios de MS, por Poder/órgão",
+        resp="STN (dados enviados pelos municípios)", dominio="apidatalake.tesouro.gov.br", pagina=_PAGINA_SICONFI,
+        formato=_FORMATO_SICONFI, endpoint=f"GET {SICONFI_API}/msc_patrimonial",
+        parametros="id_ente = código IBGE do município, an_referencia, me_referencia, co_tipo_matriz=MSCC, "
+                   "classe_conta=1, id_tv=ending_balance",
+        local="caixa_poderes/municipios_caixa.parquet; caixa_poderes/municipios.parquet (cadastro /entes)",
+        periodicidade="mensal"),
+    "siconfi_rgf_municipios": dict(
+        nome="Siconfi › RGF Anexo 5 dos municípios de MS (Prefeitura e Câmara)", resp="STN (relatórios homologados pelos municípios)",
+        dominio="apidatalake.tesouro.gov.br", pagina=_PAGINA_SICONFI, formato=_FORMATO_SICONFI,
+        endpoint=f"GET {SICONFI_API}/rgf",
+        parametros="id_ente = código IBGE do município, an_exercicio, in_periodicidade (Q ou S), nr_periodo (3 ou 2), "
+                   "co_tipo_demonstrativo=RGF, co_esfera=M, co_poder (E, L)",
+        local="caixa_poderes/municipios_rgf.parquet", periodicidade="anual (último período do ano)"),
+    "ibge_malhas": dict(
+        nome="IBGE › API de malhas territoriais v3 (municípios de MS, qualidade mínima)", resp="IBGE",
+        dominio="servicodados.ibge.gov.br", pagina="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3",
+        formato="GeoJSON", endpoint="GET https://servicodados.ibge.gov.br/api/v3/malhas/estados/50",
+        parametros="formato=application/vnd.geo+json, qualidade=minima, intrarregiao=municipio",
+        local="caixa_poderes/ms_municipios.geojson", periodicidade="eventual"),
 }
 
 

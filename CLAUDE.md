@@ -12,6 +12,7 @@ Run from `dashboard/` with the conda env `llm_001` (`~/anaconda3/envs/llm_001/bi
 pip install -r requirements-dev.txt && python -m playwright install chromium   # first time
 streamlit run app.py                         # http://localhost:8501
 python coletar.py --tudo                     # full data collection (~20–30 min)
+python coletar.py --caixa-poderes            # Poderes/municípios: extrai da base local do Siconfi (ver README)
 python coletar.py --siconfi | --rreo-estados | --rgf-estados | --credores --repasses | --ipca | --portal
 pytest tests/test_dashboard_e2e.py -q        # end-to-end: starts Streamlit, drives Chromium via Playwright
 pytest tests/test_dashboard_e2e.py -q -k rgf_anexos      # a single test

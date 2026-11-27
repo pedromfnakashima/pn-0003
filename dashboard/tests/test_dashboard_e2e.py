@@ -17,7 +17,8 @@ import pytest
 
 APP = Path(__file__).resolve().parents[1]
 CAPTURAS = APP / "tests" / "capturas"
-PAGINAS = ["visao-geral", "tempo-real", "receitas", "despesas", "fornecedores", "transferencias", "rreo", "rgf", "fontes"]
+PAGINAS = ["visao-geral", "tempo-real", "receitas", "despesas", "fornecedores", "transferencias", "rreo", "rgf",
+           "poderes-caixa", "municipios-caixa", "fontes"]
 
 
 def _porta_livre() -> int:

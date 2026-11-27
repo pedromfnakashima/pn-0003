@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from . import dados_abertos, indicadores_rreo, portal, rgf_estados, rreo_estados, siconfi, transformacoes
+from . import caixa_poderes, dados_abertos, indicadores_rreo, portal, rgf_estados, rreo_estados, siconfi, transformacoes
 from . import fontes_dados as FD
 from . import referencias as R
 from .config import DIR_DADOS, LRF_URL, MCASP_URL, caminho
@@ -126,6 +126,11 @@ def assinatura_rgf_uf() -> str:
 
 def rgf_uf() -> dict:
     return _rgf_uf(assinatura_rgf_uf())
+
+
+def assinatura_caixa_poderes() -> str:
+    """Assinatura dos arquivos de saldos/devoluções dos Poderes e dos municípios (chave do cache das páginas)."""
+    return _assinatura(caixa_poderes.DIR) if caixa_poderes.DIR.exists() else ""
 
 
 def entes_uf() -> pd.DataFrame:

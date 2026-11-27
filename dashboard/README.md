@@ -71,6 +71,8 @@ painel, siga o mesmo padrão (`transformacoes.distintos`, `ui.filtro_multiplo`, 
 | Transferências | Repasses constitucionais por município; transferências por modalidade (municípios, fundo a fundo, entidades, consórcios) | Repasses, MSC, credores |
 | RREO | Destaques (balanço, funções, mínimos de educação e saúde, resultados primário e nominal, RCL mensal), séries por linha e anexo completo; **aba Anexos**: todos os anexos do RREO das 27 UFs, últimos 4 exercícios, em séries mensais (colunas `<MR-k>`), comparação entre Estados e dentro de um Estado, em R$ ou % da RCL | Siconfi |
 | RGF | Abas legadas de MS (pessoal por Poder, dívida, anexo completo); **aba Anexos**: todos os anexos do RGF das 27 UFs, por Poder e somados, em séries mensais, entre Estados e dentro de um Estado, e a sub-aba **Limites da LRF** (pessoal por Poder e total, dívida, garantias e operações de crédito, quadro de cumprimento das 27 UFs) | Siconfi |
+| Poderes de MS: caixa e devoluções | Saldo em conta (conta 1.1.1) de ALEMS, TCE, TJ, MP, DPE e Executivo mês a mês; caixa bruta e líquida em 31/12 (RGF Anexo 5); superávit financeiro (DDR 8.2.1.1.1); caixa por vinculação (linhas do Anexo 5); devoluções de duodécimos (VPD 3.5.1.1.2.09 × VPA 4.5.1.1.2.09), duodécimos recebidos e estornos; Executivo por vinculação. Reproduz, interativos, os gráficos e tabelas da apresentação "Devoluções de duodécimos e saldos em conta dos Poderes de MS", com os textos "Como ler e conferir" | Siconfi (MSC e RGF), base local |
+| Municípios: disponibilidades | Caixa mensal (conta 1.1.1) da Prefeitura, do RPPS e da Câmara dos 79 municípios desde 2019; mapa e ranking; caixa bruta e líquida em 31/12 (RGF Anexo 5) e casos de insuficiência de caixa | Siconfi (MSC e RGF), IBGE (malha) |
 | Fontes e metodologia | Situação das bases, extrato de entregas ao Siconfi, cálculos e cuidados de interpretação | — |
 
 Todas as páginas têm filtros na parte de cima, tabelas com ordenação e download em CSV, opção global de
@@ -80,6 +82,27 @@ endpoint com os parâmetros e o nome do arquivo de origem. Essas informações v
 `ms_fiscal/fontes_dados.py`, também exibido na página Fontes e metodologia. Acima de cada conjunto de filtros, o quadro
 "De onde vêm as opções dos filtros" (`ui.explicar_filtros`) explica a origem de cada opção: campo da API, coluna do
 CSV, lista fixa ou classificação do painel.
+
+## Saldos e devoluções dos Poderes e caixa dos municípios (`--caixa-poderes`)
+
+Os dados das páginas "Poderes de MS: caixa e devoluções" e "Municípios: disponibilidades" não são baixados pelo painel:
+vêm da base local do Siconfi mantida pelos scripts `siconfi_download.py`/`siconfi_atualizar.py` (repositório ppn_0001,
+pasta `codigos/siconfi-baixar-atualizar`, ~2,6 GB). `python coletar.py --caixa-poderes [--base PASTA]` lê essa base
+(`--base`, `$SICONFI_BASE` ou `$GOOGLE_DRIVE_DIR/dados-gd/fiscal/siconfi`) e grava em `dados/dashboard/caixa_poderes/`
+só o que as páginas usam (~0,5 MB): `caixa_mensal`, `caixa_fonte`, `movimentos`, `ddr`, `rgf_estado`, `contas_stn`,
+`entregas_*`, `municipios_caixa`, `municipios_rgf`, `municipios` e a malha `ms_municipios.geojson` (IBGE). Rotina mensal:
+
+```bash
+python ../ppn_0001/codigos/siconfi-baixar-atualizar/siconfi_atualizar.py   # atualiza a base do Siconfi
+python coletar.py --caixa-poderes                                         # extrai as tabelas do painel
+pytest tests/test_caixa_poderes_e2e.py -q                                 # confere números e telas
+git add ../dados/dashboard/caixa_poderes && git commit -m "Atualiza caixa dos Poderes" && git push
+```
+
+Esta coleta não entra no `--tudo` nem nos botões da barra lateral, porque exige a base local. Os cálculos seguem o
+notebook `ppn_0001/notebooks/devolucoes-saldos-poderes-ms.ipynb` (só contas e linhas oficiais) e são conferidos em
+`tests/test_caixa_poderes_e2e.py`: devoluções de 2024 = R$ 53.414.807,42 (parecer do TCE-MS), Poder × Executivo
+centavo a centavo, DDR = caixa líquida do RGF (MCASP Parte IV, 3.5.3.3), MSC 1.1.1 = caixa bruta do RGF.
 
 ## Conferência dos números
 
@@ -92,6 +115,7 @@ CSV, lista fixa ou classificação do painel.
 ```bash
 pytest tests/test_dashboard_e2e.py -q     # sobe o Streamlit, abre cada página no Chromium e testa interações,
                                           # a aba Anexos do RREO e os botões de atualização (IPCA, RREO das UFs)
+pytest tests/test_caixa_poderes_e2e.py -q # números oficiais e todas as abas das páginas de caixa dos Poderes e municípios
 ```
 
 As capturas de tela ficam em `tests/capturas/`.
